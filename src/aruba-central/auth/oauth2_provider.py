@@ -28,10 +28,10 @@ class OAuth2Provider:
 
     def get_access_token(self) -> Dict[str, any]:
         """Get access token using client credentials flow.
-        
+
         Returns:
             Dict with 'access_token', 'token_type', and 'expires_in' keys
-            
+
         Raises:
             httpx.HTTPError: If token request fails after retries
         """
@@ -55,7 +55,7 @@ class OAuth2Provider:
                     json=payload,
                     headers={"Content-Type": "application/json"},
                 )
-                
+
                 if response.status_code == 429:
                     # Rate limited - retry with exponential backoff
                     if attempt < max_retries:
@@ -72,16 +72,18 @@ class OAuth2Provider:
 
                 response.raise_for_status()
                 token_data = response.json()
-                
+
                 logger.info(
                     f"Successfully obtained OAuth2 token "
                     f"(expires in {token_data.get('expires_in', 0)}s)"
                 )
-                
+
                 return token_data
 
             except httpx.HTTPStatusError as e:
-                logger.error(f"HTTP error getting token: {e.response.status_code} - {e.response.text}")
+                logger.error(
+                    f"HTTP error getting token: {e.response.status_code} - {e.response.text}"
+                )
                 raise
             except httpx.RequestError as e:
                 logger.error(f"Request error getting token: {e}")

@@ -8,24 +8,19 @@ from tools.base import BaseTool
 
 class MockTool(BaseTool):
     """Mock tool implementation for testing."""
-    
+
     @property
     def name(self) -> str:
         return "mock_tool"
-    
+
     @property
     def description(self) -> str:
         return "A mock tool for testing"
-    
+
     @property
     def input_schema(self):
-        return {
-            "type": "object",
-            "properties": {
-                "test_param": {"type": "string"}
-            }
-        }
-    
+        return {"type": "object", "properties": {"test_param": {"type": "string"}}}
+
     async def execute(self, arguments):
         return self.format_success([{"result": "success"}])
 
@@ -47,7 +42,7 @@ def test_format_success():
     """Test format_success method."""
     data = [{"key": "value"}]
     result = BaseTool.format_success(data, "Success message")
-    
+
     assert len(result) == 1
     assert result[0]["success"] is True
     assert result[0]["data"] == data
@@ -57,7 +52,7 @@ def test_format_success():
 def test_format_error():
     """Test format_error method."""
     result = BaseTool.format_error("Error occurred", "ValueError")
-    
+
     assert len(result) == 1
     assert result[0]["success"] is False
     assert result[0]["error"] == "Error occurred"
@@ -67,7 +62,7 @@ def test_format_error():
 def test_format_validation_error():
     """Test format_validation_error method."""
     result = BaseTool.format_validation_error("Invalid input")
-    
+
     assert len(result) == 1
     assert result[0]["success"] is False
     assert result[0]["error"] == "Validation Error"
@@ -78,14 +73,14 @@ def test_coerce_string_to_int():
     """Test coerce_string_to_int method."""
     # Test with integer
     assert BaseTool.coerce_string_to_int(42, "test") == 42
-    
+
     # Test with string
     assert BaseTool.coerce_string_to_int("42", "test") == 42
-    
+
     # Test with invalid string
     with pytest.raises(ValueError):
         BaseTool.coerce_string_to_int("invalid", "test")
-    
+
     # Test with wrong type
     with pytest.raises(ValueError):
         BaseTool.coerce_string_to_int(3.14, "test")
@@ -95,7 +90,7 @@ def test_coerce_string_to_int():
 async def test_mock_tool_execute(mock_tool):
     """Test mock tool execution."""
     result = await mock_tool.execute({"test_param": "value"})
-    
+
     assert len(result) == 1
     assert result[0]["success"] is True
     assert result[0]["data"] == [{"result": "success"}]

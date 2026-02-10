@@ -15,13 +15,13 @@ class TokenManager:
 
     def __init__(self, test_mode: bool = False):
         """Initialize token manager.
-        
+
         Args:
             test_mode: If True, uses a test token instead of real OAuth2
         """
         self.test_mode = test_mode
         self.oauth2_provider = OAuth2Provider() if not test_mode else None
-        
+
         # Token state
         self._access_token: Optional[str] = None
         self._token_type: str = "Bearer"
@@ -32,7 +32,7 @@ class TokenManager:
         """Check if current token is valid (exists and not expired)."""
         if not self._access_token:
             return False
-        
+
         # Check if token will expire soon (within buffer time)
         current_time = time.time()
         return current_time < (self._expires_at - self.EXPIRY_BUFFER_SECONDS)
@@ -49,21 +49,21 @@ class TokenManager:
 
         logger.debug("Refreshing access token...")
         token_data = self.oauth2_provider.get_access_token()
-        
+
         self._access_token = token_data["access_token"]
         self._token_type = token_data.get("token_type", "Bearer")
-        
+
         # Calculate expiry time (Unix timestamp)
         expires_in = token_data.get("expires_in", 3600)
         self._expires_at = time.time() + expires_in
-        
+
         logger.info(f"Token refreshed successfully (expires in {expires_in}s)")
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with valid token.
-        
+
         Lazily initializes token on first call and refreshes if expired.
-        
+
         Returns:
             Dict with Authorization and Content-Type headers
         """

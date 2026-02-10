@@ -39,22 +39,22 @@ class GetSitesTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get sites.
-        
+
         Args:
             arguments: Tool arguments (limit, offset)
-            
+
         Returns:
             List of sites
         """
         # Build query parameters
         params = {}
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -66,15 +66,12 @@ class GetSitesTool(BaseTool):
                 "/central/v2/sites",
                 params=params,
             )
-            
+
             # Extract sites from response
             sites = response.get("sites", [])
-            
-            return self.format_success(
-                sites,
-                f"Retrieved {len(sites)} sites"
-            )
-            
+
+            return self.format_success(sites, f"Retrieved {len(sites)} sites")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

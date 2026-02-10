@@ -39,22 +39,22 @@ class GetGroupsTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get device groups.
-        
+
         Args:
             arguments: Tool arguments (limit, offset)
-            
+
         Returns:
             List of device groups
         """
         # Build query parameters
         params = {}
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -66,15 +66,12 @@ class GetGroupsTool(BaseTool):
                 "/configuration/v2/groups",
                 params=params,
             )
-            
+
             # Extract groups from response
             groups = response.get("data", [])
-            
-            return self.format_success(
-                groups,
-                f"Retrieved {len(groups)} device groups"
-            )
-            
+
+            return self.format_success(groups, f"Retrieved {len(groups)} device groups")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

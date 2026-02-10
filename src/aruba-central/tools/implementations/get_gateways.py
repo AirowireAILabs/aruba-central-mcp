@@ -16,10 +16,7 @@ class GetGatewaysTool(BaseTool):
     @property
     def description(self) -> str:
         """Tool description."""
-        return (
-            "List gateways from Aruba Central. "
-            "Supports filtering by group and site."
-        )
+        return "List gateways from Aruba Central. " "Supports filtering by group and site."
 
     @property
     def input_schema(self) -> Dict[str, Any]:
@@ -50,27 +47,27 @@ class GetGatewaysTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get gateways.
-        
+
         Args:
             arguments: Tool arguments (group, site, limit, offset)
-            
+
         Returns:
             List of gateways
         """
         # Build query parameters
         params = {}
-        
+
         if "group" in arguments:
             params["group"] = arguments["group"]
         if "site" in arguments:
             params["site"] = arguments["site"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -82,15 +79,12 @@ class GetGatewaysTool(BaseTool):
                 "/monitoring/v1/gateways",
                 params=params,
             )
-            
+
             # Extract gateways from response
             gateways = response.get("gateways", [])
-            
-            return self.format_success(
-                gateways,
-                f"Retrieved {len(gateways)} gateways"
-            )
-            
+
+            return self.format_success(gateways, f"Retrieved {len(gateways)} gateways")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

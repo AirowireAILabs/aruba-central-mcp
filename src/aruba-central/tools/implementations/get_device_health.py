@@ -50,27 +50,27 @@ class GetDeviceHealthTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get AP health metrics.
-        
+
         Args:
             arguments: Tool arguments (group, site, limit, offset)
-            
+
         Returns:
             List of AP health records
         """
         # Build query parameters
         params = {}
-        
+
         if "group" in arguments:
             params["group"] = arguments["group"]
         if "site" in arguments:
             params["site"] = arguments["site"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -82,15 +82,14 @@ class GetDeviceHealthTool(BaseTool):
                 "/monitoring/v1/ap_health",
                 params=params,
             )
-            
+
             # Extract health data from response
             health_data = response.get("ap_health", response.get("data", []))
-            
+
             return self.format_success(
-                health_data,
-                f"Retrieved health metrics for {len(health_data)} APs"
+                health_data, f"Retrieved health metrics for {len(health_data)} APs"
             )
-            
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

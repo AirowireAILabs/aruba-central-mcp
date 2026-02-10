@@ -12,7 +12,7 @@ class BaseTool(ABC):
 
     def __init__(self, http_client: "ArubaCentralHttpClient"):
         """Initialize tool with HTTP client.
-        
+
         Args:
             http_client: ArubaCentralHttpClient instance for API calls
         """
@@ -39,13 +39,13 @@ class BaseTool(ABC):
     @abstractmethod
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool with given arguments.
-        
+
         Args:
             arguments: Tool arguments matching input_schema
-            
+
         Returns:
             List of result dictionaries
-            
+
         Raises:
             ValueError: For validation errors
             Exception: For other errors
@@ -55,11 +55,11 @@ class BaseTool(ABC):
     @staticmethod
     def format_success(data: List[Dict[str, Any]], message: str = None) -> List[Dict[str, Any]]:
         """Format successful tool result.
-        
+
         Args:
             data: Result data
             message: Optional success message
-            
+
         Returns:
             Formatted result list
         """
@@ -74,11 +74,11 @@ class BaseTool(ABC):
     @staticmethod
     def format_error(error: str, details: str = None) -> List[Dict[str, Any]]:
         """Format error result.
-        
+
         Args:
             error: Error message
             details: Optional error details
-            
+
         Returns:
             Formatted error result list
         """
@@ -93,10 +93,10 @@ class BaseTool(ABC):
     @staticmethod
     def format_validation_error(error: str) -> List[Dict[str, Any]]:
         """Format validation error result.
-        
+
         Args:
             error: Validation error message
-            
+
         Returns:
             Formatted validation error result list
         """
@@ -105,16 +105,16 @@ class BaseTool(ABC):
     @staticmethod
     def coerce_string_to_int(value: Any, param_name: str) -> int:
         """Coerce string or int to int (LLM client compatibility).
-        
+
         Some LLM clients may send integers as strings in JSON.
-        
+
         Args:
             value: Value to coerce (int or str)
             param_name: Parameter name (for error messages)
-            
+
         Returns:
             Integer value
-            
+
         Raises:
             ValueError: If value cannot be converted to int
         """

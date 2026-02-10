@@ -39,22 +39,22 @@ class GetNetworksTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get networks.
-        
+
         Args:
             arguments: Tool arguments (limit, offset)
-            
+
         Returns:
             List of networks/SSIDs
         """
         # Build query parameters
         params = {}
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -66,15 +66,12 @@ class GetNetworksTool(BaseTool):
                 "/monitoring/v2/networks",
                 params=params,
             )
-            
+
             # Extract networks from response
             networks = response.get("networks", [])
-            
-            return self.format_success(
-                networks,
-                f"Retrieved {len(networks)} networks"
-            )
-            
+
+            return self.format_success(networks, f"Retrieved {len(networks)} networks")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

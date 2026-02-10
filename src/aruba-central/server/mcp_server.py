@@ -21,7 +21,7 @@ class MCPServer:
         self.server = Server("aruba-central-mcp")
         self._http_client: Optional[ArubaCentralHttpClient] = None
         self._tool_instances: Dict[str, BaseTool] = {}
-        
+
         # Register handlers
         self._register_handlers()
 
@@ -34,26 +34,28 @@ class MCPServer:
 
     def _register_handlers(self) -> None:
         """Register MCP protocol handlers."""
-        
+
         @self.server.list_tools()
         async def list_tools() -> List[Dict[str, Any]]:
             """List all available tools."""
             tool_classes = get_tools(mode=self.settings.mcp_tool_mode)
-            
+
             tools = []
             for tool_class in tool_classes:
                 # Instantiate tool to get metadata
                 tool_instance = tool_class(self.http_client)
-                
+
                 # Cache instance for later use
                 self._tool_instances[tool_instance.name] = tool_instance
-                
-                tools.append({
-                    "name": tool_instance.name,
-                    "description": tool_instance.description,
-                    "inputSchema": tool_instance.input_schema,
-                })
-            
+
+                tools.append(
+                    {
+                        "name": tool_instance.name,
+                        "description": tool_instance.description,
+                        "inputSchema": tool_instance.input_schema,
+                    }
+                )
+
             logger.info(f"Listed {len(tools)} tools")
             return tools
 
@@ -62,27 +64,27 @@ class MCPServer:
             """Execute a tool by name with given arguments."""
             logger.info(f"Calling tool: {name}")
             logger.debug(f"Arguments: {json.dumps(arguments, indent=2)}")
-            
+
             # Get tool instance
             tool = self._tool_instances.get(name)
-            
+
             if tool is None:
                 error_msg = f"Unknown tool: {name}"
                 logger.error(error_msg)
                 return BaseTool.format_error(error_msg)
-            
+
             try:
                 # Execute tool
                 result = await tool.execute(arguments)
                 logger.info(f"Tool {name} executed successfully")
                 logger.debug(f"Result: {json.dumps(result, indent=2)}")
                 return result
-                
+
             except ValueError as e:
                 # Validation error
                 logger.warning(f"Validation error in tool {name}: {e}")
                 return tool.format_validation_error(str(e))
-                
+
             except Exception as e:
                 # Other errors
                 logger.error(f"Error executing tool {name}: {e}", exc_info=True)
@@ -91,13 +93,13 @@ class MCPServer:
     async def shutdown(self) -> None:
         """Gracefully shutdown the server and clean up resources."""
         logger.info("Shutting down MCP server...")
-        
+
         # Close HTTP client
         if self._http_client:
             await self._http_client.close()
             self._http_client = None
-        
+
         # Clear tool instances
         self._tool_instances.clear()
-        
+
         logger.info("MCP server shutdown complete")

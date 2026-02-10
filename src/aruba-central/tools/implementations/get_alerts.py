@@ -16,10 +16,7 @@ class GetAlertsTool(BaseTool):
     @property
     def description(self) -> str:
         """Tool description."""
-        return (
-            "List alerts from Aruba Central. "
-            "Supports filtering by severity level."
-        )
+        return "List alerts from Aruba Central. " "Supports filtering by severity level."
 
     @property
     def input_schema(self) -> Dict[str, Any]:
@@ -47,25 +44,25 @@ class GetAlertsTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get alerts.
-        
+
         Args:
             arguments: Tool arguments (severity, limit, offset)
-            
+
         Returns:
             List of alerts
         """
         # Build query parameters
         params = {}
-        
+
         if "severity" in arguments:
             params["severity"] = arguments["severity"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -77,15 +74,12 @@ class GetAlertsTool(BaseTool):
                 "/central/v1/alerts",
                 params=params,
             )
-            
+
             # Extract alerts from response
             alerts = response.get("alerts", [])
-            
-            return self.format_success(
-                alerts,
-                f"Retrieved {len(alerts)} alerts"
-            )
-            
+
+            return self.format_success(alerts, f"Retrieved {len(alerts)} alerts")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

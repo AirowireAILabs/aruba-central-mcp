@@ -59,16 +59,16 @@ class GetAccessPointsTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get access points.
-        
+
         Args:
             arguments: Tool arguments (group, label, site, status, limit, offset)
-            
+
         Returns:
             List of access points
         """
         # Build query parameters
         params = {}
-        
+
         if "group" in arguments:
             params["group"] = arguments["group"]
         if "label" in arguments:
@@ -77,13 +77,13 @@ class GetAccessPointsTool(BaseTool):
             params["site"] = arguments["site"]
         if "status" in arguments:
             params["status"] = arguments["status"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -95,15 +95,12 @@ class GetAccessPointsTool(BaseTool):
                 "/monitoring/v2/aps",
                 params=params,
             )
-            
+
             # Extract APs from response
             aps = response.get("aps", [])
-            
-            return self.format_success(
-                aps,
-                f"Retrieved {len(aps)} access points"
-            )
-            
+
+            return self.format_success(aps, f"Retrieved {len(aps)} access points")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

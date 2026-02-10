@@ -51,27 +51,27 @@ class GetClientsTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get clients.
-        
+
         Args:
             arguments: Tool arguments (network, band, limit, offset)
-            
+
         Returns:
             List of connected clients
         """
         # Build query parameters
         params = {}
-        
+
         if "network" in arguments:
             params["network"] = arguments["network"]
         if "band" in arguments:
             params["band"] = arguments["band"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -83,15 +83,12 @@ class GetClientsTool(BaseTool):
                 "/monitoring/v1/clients",
                 params=params,
             )
-            
+
             # Extract clients from response
             clients = response.get("clients", [])
-            
-            return self.format_success(
-                clients,
-                f"Retrieved {len(clients)} connected clients"
-            )
-            
+
+            return self.format_success(clients, f"Retrieved {len(clients)} connected clients")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

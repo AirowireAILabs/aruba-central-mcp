@@ -10,7 +10,6 @@ from loguru import logger
 from config.logging import setup_logging
 from server.mcp_server import MCPServer
 
-
 # Global flag for shutdown
 _shutdown_requested = False
 
@@ -25,7 +24,7 @@ def _signal_handler(signum, frame):
 
 async def run_server():
     """Run the MCP server with graceful shutdown.
-    
+
     This function:
     1. Sets up signal handlers for SIGTERM/SIGINT
     2. Runs the MCP server via stdio transport
@@ -35,17 +34,17 @@ async def run_server():
     # Setup signal handlers
     signal.signal(signal.SIGTERM, _signal_handler)
     signal.signal(signal.SIGINT, _signal_handler)
-    
+
     logger.info("Starting Aruba Central MCP server...")
-    
+
     # Create MCP server instance
     mcp_server = MCPServer()
-    
+
     try:
         # Create server task
         async with stdio_server() as (read_stream, write_stream):
             logger.info("MCP server initialized, waiting for requests...")
-            
+
             # Run server
             server_task = asyncio.create_task(
                 mcp_server.server.run(
@@ -54,11 +53,11 @@ async def run_server():
                     mcp_server.server.create_initialization_options(),
                 )
             )
-            
+
             # Wait for either server completion or shutdown signal
             while not _shutdown_requested and not server_task.done():
                 await asyncio.sleep(0.1)
-            
+
             # If shutdown requested, cancel server task
             if _shutdown_requested and not server_task.done():
                 logger.info("Cancelling server task...")
@@ -67,11 +66,11 @@ async def run_server():
                     await server_task
                 except asyncio.CancelledError:
                     logger.debug("Server task cancelled successfully")
-            
+
     except Exception as e:
         logger.error(f"Server error: {e}", exc_info=True)
         raise
-    
+
     finally:
         # Always perform cleanup
         logger.info("Performing cleanup...")
@@ -81,12 +80,12 @@ async def run_server():
 
 def main():
     """Main entry point for the application.
-    
+
     Sets up logging FIRST, then runs the async server.
     """
     # CRITICAL: Setup logging before any other imports/operations
     setup_logging()
-    
+
     try:
         # Run the async server
         asyncio.run(run_server())

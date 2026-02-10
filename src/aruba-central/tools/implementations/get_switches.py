@@ -16,10 +16,7 @@ class GetSwitchesTool(BaseTool):
     @property
     def description(self) -> str:
         """Tool description."""
-        return (
-            "List switches from Aruba Central. "
-            "Supports filtering by group, site, and status."
-        )
+        return "List switches from Aruba Central. " "Supports filtering by group, site, and status."
 
     @property
     def input_schema(self) -> Dict[str, Any]:
@@ -55,29 +52,29 @@ class GetSwitchesTool(BaseTool):
 
     async def execute(self, arguments: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Execute the tool to get switches.
-        
+
         Args:
             arguments: Tool arguments (group, site, status, limit, offset)
-            
+
         Returns:
             List of switches
         """
         # Build query parameters
         params = {}
-        
+
         if "group" in arguments:
             params["group"] = arguments["group"]
         if "site" in arguments:
             params["site"] = arguments["site"]
         if "status" in arguments:
             params["status"] = arguments["status"]
-        
+
         # Handle pagination parameters (coerce to int for LLM compatibility)
         if "limit" in arguments:
             params["limit"] = self.coerce_string_to_int(arguments["limit"], "limit")
         else:
             params["limit"] = 100
-            
+
         if "offset" in arguments:
             params["offset"] = self.coerce_string_to_int(arguments["offset"], "offset")
         else:
@@ -89,15 +86,12 @@ class GetSwitchesTool(BaseTool):
                 "/monitoring/v1/switches",
                 params=params,
             )
-            
+
             # Extract switches from response
             switches = response.get("switches", [])
-            
-            return self.format_success(
-                switches,
-                f"Retrieved {len(switches)} switches"
-            )
-            
+
+            return self.format_success(switches, f"Retrieved {len(switches)} switches")
+
         except ValueError as e:
             return self.format_validation_error(str(e))
         except Exception as e:

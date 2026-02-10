@@ -1,11 +1,25 @@
 """Pytest configuration and shared fixtures."""
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from auth.token_manager import TokenManager
 from config.settings import Settings
 from utils.http_client import ArubaCentralHttpClient
+
+
+@pytest.fixture(autouse=True)
+def mock_env_vars(monkeypatch):
+    """Automatically mock environment variables for all tests."""
+    monkeypatch.setenv("ARUBA_CENTRAL_CLIENT_ID", "test_client_id")
+    monkeypatch.setenv("ARUBA_CENTRAL_CLIENT_SECRET", "test_client_secret")
+    monkeypatch.setenv("ARUBA_CENTRAL_CUSTOMER_ID", "test_customer_id")
+    monkeypatch.setenv("LOG_LEVEL", "ERROR")
+
+    # Reset global settings before each test
+    import config.settings as settings_module
+
+    settings_module._settings = None
 
 
 @pytest.fixture
@@ -37,21 +51,22 @@ def mock_token_manager():
 def mock_http_client(mock_token_manager):
     """Mock HTTP client for testing."""
     client = ArubaCentralHttpClient(token_manager=mock_token_manager)
-    
+
     # Mock the async client methods
     client._client = AsyncMock()
-    
+
     return client
 
 
 @pytest.fixture
 async def mock_response():
     """Mock HTTP response factory."""
+
     def _create_response(data, status=200):
         mock_resp = AsyncMock()
         mock_resp.status_code = status
         mock_resp.json.return_value = data
         mock_resp.raise_for_status = MagicMock()
         return mock_resp
-    
+
     return _create_response

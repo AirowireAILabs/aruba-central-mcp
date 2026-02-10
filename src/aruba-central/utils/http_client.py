@@ -14,7 +14,7 @@ class ArubaCentralHttpClient:
 
     def __init__(self, token_manager: Optional[TokenManager] = None):
         """Initialize HTTP client.
-        
+
         Args:
             token_manager: TokenManager instance (creates new one if not provided)
         """
@@ -36,20 +36,20 @@ class ArubaCentralHttpClient:
 
     def _get_headers(self, additional_headers: Optional[Dict[str, str]] = None) -> Dict[str, str]:
         """Build request headers with authentication and defaults.
-        
+
         Args:
             additional_headers: Optional headers to merge
-            
+
         Returns:
             Complete headers dict
         """
         headers = self.token_manager.get_auth_headers()
         headers["Accept"] = "application/json"
         headers["User-Agent"] = USER_AGENT
-        
+
         if additional_headers:
             headers.update(additional_headers)
-        
+
         return headers
 
     async def get(
@@ -59,26 +59,26 @@ class ArubaCentralHttpClient:
         headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Execute GET request.
-        
+
         Args:
             url: URL path (relative to base_url)
             params: Query parameters
             headers: Additional headers
-            
+
         Returns:
             Response JSON as dict
-            
+
         Raises:
             httpx.HTTPError: If request fails
         """
         logger.debug(f"GET {url} with params={params}")
-        
+
         response = await self.client.get(
             url,
             params=params,
             headers=self._get_headers(headers),
         )
-        
+
         response.raise_for_status()
         return response.json()
 
@@ -89,26 +89,26 @@ class ArubaCentralHttpClient:
         headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Execute POST request.
-        
+
         Args:
             url: URL path (relative to base_url)
             json: Request body as JSON
             headers: Additional headers
-            
+
         Returns:
             Response JSON as dict
-            
+
         Raises:
             httpx.HTTPError: If request fails
         """
         logger.debug(f"POST {url}")
-        
+
         response = await self.client.post(
             url,
             json=json,
             headers=self._get_headers(headers),
         )
-        
+
         response.raise_for_status()
         return response.json()
 
@@ -119,26 +119,26 @@ class ArubaCentralHttpClient:
         headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Execute PUT request.
-        
+
         Args:
             url: URL path (relative to base_url)
             json: Request body as JSON
             headers: Additional headers
-            
+
         Returns:
             Response JSON as dict
-            
+
         Raises:
             httpx.HTTPError: If request fails
         """
         logger.debug(f"PUT {url}")
-        
+
         response = await self.client.put(
             url,
             json=json,
             headers=self._get_headers(headers),
         )
-        
+
         response.raise_for_status()
         return response.json()
 
@@ -148,24 +148,24 @@ class ArubaCentralHttpClient:
         headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Execute DELETE request.
-        
+
         Args:
             url: URL path (relative to base_url)
             headers: Additional headers
-            
+
         Returns:
             Response JSON as dict
-            
+
         Raises:
             httpx.HTTPError: If request fails
         """
         logger.debug(f"DELETE {url}")
-        
+
         response = await self.client.delete(
             url,
             headers=self._get_headers(headers),
         )
-        
+
         response.raise_for_status()
         return response.json()
 
@@ -174,7 +174,7 @@ class ArubaCentralHttpClient:
         if self._client:
             await self._client.aclose()
             self._client = None
-        
+
         if self.token_manager:
             self.token_manager.close()
 

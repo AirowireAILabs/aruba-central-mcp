@@ -13,7 +13,7 @@ from config.settings import get_settings
 
 def setup_logging() -> None:
     """Configure loguru logging for MCP protocol compliance.
-    
+
     - Removes default handlers
     - Adds stderr handler with appropriate level
     - Filters noisy third-party libraries
@@ -55,14 +55,14 @@ def setup_logging() -> None:
 def _filter_noisy_libs(record, settings) -> bool:
     """Filter out noisy third-party library logs."""
     noisy_libs = ["httpx", "httpcore", "urllib3", "asyncio"]
-    
+
     # Always allow logs at ERROR level or higher
     if record["level"].no >= logger.level("ERROR").no:
         return True
-    
+
     # Filter noisy libraries at lower levels
     for lib in noisy_libs:
         if record["name"].startswith(lib):
             return False
-    
+
     return True

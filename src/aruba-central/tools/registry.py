@@ -12,10 +12,10 @@ from tools.base import BaseTool
 
 def get_tools(mode: str = "static") -> List[Type[BaseTool]]:
     """Get all available tools based on mode.
-    
+
     Args:
         mode: Registration mode - "static" or "dynamic"
-        
+
     Returns:
         List of tool classes
     """
@@ -30,7 +30,7 @@ def get_tools(mode: str = "static") -> List[Type[BaseTool]]:
 
 def _get_static_tools() -> List[Type[BaseTool]]:
     """Get tools via explicit imports (static mode).
-    
+
     Returns:
         List of tool classes
     """
@@ -62,7 +62,7 @@ def _get_static_tools() -> List[Type[BaseTool]]:
 
 def _get_dynamic_tools() -> List[Type[BaseTool]]:
     """Get tools via dynamic discovery (dynamic mode).
-    
+
     Returns:
         List of tool classes
     """
@@ -71,17 +71,17 @@ def _get_dynamic_tools() -> List[Type[BaseTool]]:
 
 def discover_tools() -> List[Type[BaseTool]]:
     """Dynamically discover all tool implementations.
-    
+
     Scans the tools/implementations directory for tool classes.
-    
+
     Returns:
         List of discovered tool classes
     """
     tools: List[Type[BaseTool]] = []
-    
+
     # Get implementations directory path
     impl_dir = Path(__file__).parent / "implementations"
-    
+
     if not impl_dir.exists():
         logger.warning(f"Implementations directory not found: {impl_dir}")
         return tools
@@ -92,11 +92,11 @@ def discover_tools() -> List[Type[BaseTool]]:
             continue  # Skip __init__.py and private files
 
         module_name = f"tools.implementations.{file_path.stem}"
-        
+
         try:
             # Import module
             module = importlib.import_module(module_name)
-            
+
             # Find tool classes
             for name, obj in inspect.getmembers(module, inspect.isclass):
                 # Check if it's a BaseTool subclass (but not BaseTool itself)
